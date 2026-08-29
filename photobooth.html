@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Photobooth</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button onclick="onTakePhotoButtonClick()">Take Photo</button>
+<a href="index.html">
+  <button>Go back to diary</button>
+</a>
+<video id="video" autoplay playsinline></video>
+<canvas id="canvas"></canvas>
+<img id="photo" />
+
+<script>
+let stream;
+navigator.mediaDevices.getUserMedia({ video: true })
+  .then((mediaStream) => {
+    stream = mediaStream;
+    document.querySelector("#video").srcObject = mediaStream;
+  })
+  .catch((error) => console.error("Camera error:", error));
+function onTakePhotoButtonClick() {
+  const video = document.querySelector("#video");
+  const canvas = document.querySelector("#canvas");
+  const ctx = canvas.getContext("2d");
+  const photo = document.querySelector("#photo");
+  if (!video.videoWidth || !video.videoHeight) {
+    alert("Camera is still loading. Try again in a second.");
+    return;
+  }
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  const imageURL = canvas.toDataURL("image/png");
+  photo.src = imageURL;
+  const link = document.createElement("a");
+  link.href = imageURL;
+  link.download = "daydream-photo.png";
+  link.click();
+}
+</script>
+</body>
+</html>
